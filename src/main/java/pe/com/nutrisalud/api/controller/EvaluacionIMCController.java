@@ -6,12 +6,12 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import pe.com.nutrisalud.api.model.dto.request.EvaluacionIMCRequest;
 import pe.com.nutrisalud.api.model.dto.response.EvaluacionIMCResponse;
-import pe.com.nutrisalud.api.repository.IEvaluacionIMCRepository;
 import pe.com.nutrisalud.api.service.IEvaluacionIMCService;
+
+import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
@@ -19,6 +19,18 @@ import pe.com.nutrisalud.api.service.IEvaluacionIMCService;
 public class EvaluacionIMCController {
 
     private final IEvaluacionIMCService evaluacionIMCService;
+
+    @GetMapping
+    @PreAuthorize("hasAnyRole('ENFERMERA', 'MEDICO', 'ADMIN')")
+    public ResponseEntity<List<EvaluacionIMCResponse>> listarEvaluaciones() {
+        return ResponseEntity.ok(evaluacionIMCService.listarTodas());
+    }
+
+    @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ENFERMERA', 'MEDICO', 'ADMIN')")
+    public ResponseEntity<EvaluacionIMCResponse> obtenerEvaluacion(@PathVariable Long id) {
+        return ResponseEntity.ok(evaluacionIMCService.obtenerPorId(id));
+    }
 
     @PostMapping
     @PreAuthorize("hasAnyRole('ENFERMERA')")
@@ -29,6 +41,13 @@ public class EvaluacionIMCController {
 
         return new ResponseEntity<>(respuesta, HttpStatus.CREATED);
 
+    }
+
+    @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ENFERMERA')")
+    public ResponseEntity<EvaluacionIMCResponse> actualizarEvaluacion(@PathVariable Long id,
+                                                                       @Valid @RequestBody EvaluacionIMCRequest evaluacionIMCRequest) {
+        return ResponseEntity.ok(evaluacionIMCService.actualizarIMC(id, evaluacionIMCRequest));
     }
 
     @PutMapping("/{id}/aprobar")

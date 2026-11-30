@@ -72,7 +72,7 @@ CREATE TABLE IF NOT EXISTS evaluacion_salto (
     estado VARCHAR(20) NOT NULL DEFAULT 'PENDIENTE', -- PENDIENTE, APROBADO
     fecha_evaluacion DATE NOT NULL,
     evaluador_id BIGINT,
-    fecha_registro DATE DEFAULT (CURRENT_DATE),
+    fecha_registro DATETIME DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_salto_trabajador 
         FOREIGN KEY (trabajador_id) 
         REFERENCES trabajador(id) 
